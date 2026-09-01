@@ -3,6 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    (function () {
+      var saved = sessionStorage.getItem('nexbax-tab');
+      if (saved) document.documentElement.setAttribute('data-tab', saved);
+    })();
+  </script>
   <title>Nexbax — The Next Billion AI Index</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,14 +63,6 @@
       /* iOS Safari fix: background-attachment: fixed causes paint bugs */
       html, body { background-attachment: scroll; }
 
-      /* Tabs: allow horizontal scroll on very small screens */
-      .tab-nav { overflow-x: auto; gap: 0; }
-      .tab { padding: 8px 12px 10px; font-size: 0.72rem; }
-
-      /* Hero: tighten subtitle label spacing when it wraps */
-      .h1-sub { margin-bottom: 0.3em; font-size: clamp(0.7rem, 3.5vw, 0.9rem); }
-      .subtitle-tagline { font-size: 0.95rem; }
-
       /* Cite block: prevent pre from expanding viewport width */
       .bibtex-block { max-width: 100%; overflow: hidden; }
       .bibtex-block pre { font-size: 0.74rem; padding: 16px; }
@@ -72,44 +70,82 @@
 
       /* Blockquotes: reduce side padding */
       blockquote { padding: 10px 14px; }
+      .hook-quote { padding: 18px 20px; }
 
       /* Form: slightly taller on mobile so content isn't clipped */
       .form-embed iframe { height: 560px; }
     }
 
-    /* ─── Hero ────────────────────────────────────────────────── */
-    .hero {
-      grid-area: hero;
-      margin-bottom: 32px;
-    }
-
-    .header-label {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--op);
-      margin: 0 0 12px;
-      opacity: 0.9;
-    }
-
-    .hero-title-row {
+    /* ─── Top nav bar ─────────────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
       display: flex;
-      align-items: flex-end;
-      gap: 0.6em;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
+      align-items: center;
+      gap: 32px;
+      padding: 10px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 12, 24, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
-
-h1 {
+    .topbar-brand {
       font-family: var(--serif);
-      font-size: clamp(2.8rem, 5vw + 1rem, 5.2rem);
+      font-size: 2.4rem;
       font-weight: 900;
-      line-height: 1.0;
+      letter-spacing: -0.01em;
       margin: 0;
-      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .topbar-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .topbar-tab {
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      padding: 6px 0;
+      border: none;
+      background: none;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .topbar-tab:hover { color: rgba(255,255,255,0.85); }
+
+    .topbar-tab.active {
+      color: var(--op);
+      font-weight: 800;
+    }
+
+    .topbar-cta {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 700px) {
+      .topbar {
+        padding: 14px 20px;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+      }
+      .topbar-tabs {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        gap: 20px;
+        justify-content: flex-start;
+      }
+      .topbar-cta { order: 2; margin-left: auto; }
     }
 
     .brand {
@@ -127,71 +163,449 @@ h1 {
       50%       { background-position: 100% 50%; }
     }
 
-    .h1-sub {
-      font-family: var(--mono);
-      font-size: clamp(0.8rem, 1.2vw + 0.4rem, 1.15rem);
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.45);
-      line-height: 1;
-      margin-bottom: 0.6em;
-    }
-
-    .subtitle {
-      margin: 12px 0 0;
-      line-height: 1.5;
-    }
-
-    .subtitle-tagline {
-      display: block;
-      font-family: var(--mono);
-      font-size: clamp(0.65rem, 1vw + 0.3rem, 0.9rem);
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.45);
-    }
-
-    /* ─── Nav / content switcher ─────────────────────────────── */
-    .tab-nav {
-      grid-area: nav;
-      display: flex;
-      gap: 4px;
-      margin-bottom: 36px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0;
-    }
-
-    .tab {
-      font-family: var(--mono);
-      font-size: 0.80rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 8px 16px 10px;
-      cursor: pointer;
-      border: none;
-      background: none;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
-      transition: color 0.15s, border-color 0.15s;
-    }
-
-    .tab:hover { color: rgba(255,255,255,0.8); }
-
-    .tab.active {
-      color: var(--text);
-      border-bottom-color: var(--op);
-    }
-
     /* ─── Panels ─────────────────────────────────────────────── */
     .panel { display: none; }
     .panel.active { display: block; }
 
-    .about-figure { margin-top: 36px; }
-    .about-figure img, .about-figure .placeholder { margin: 28px; width: calc(100% - 56px); }
+    /* Apply the saved tab before body-end script runs, to avoid a flash of the default tab */
+    html[data-tab] .panel.active { display: none; }
+    html[data-tab] .panel { display: none; }
+    html[data-tab="about"] #panel-about,
+    html[data-tab="validation"] #panel-validation,
+    html[data-tab="team"] #panel-team,
+    html[data-tab="cite"] #panel-cite {
+      display: block;
+    }
+
+    html[data-tab] .topbar-tab.active { color: var(--muted); font-weight: 600; }
+    html[data-tab="about"] .topbar-tab[data-panel="about"],
+    html[data-tab="validation"] .topbar-tab[data-panel="validation"],
+    html[data-tab="team"] .topbar-tab[data-panel="team"],
+    html[data-tab="cite"] .topbar-tab[data-panel="cite"] {
+      color: var(--op);
+      font-weight: 800;
+    }
+
+    /* ─── Splash zone ────────────────────────────────────────── */
+    .splash {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+
+    .splash-text {
+      max-width: 420px;
+      flex: 1;
+    }
+
+    .splash-title {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 4vw + 1rem, 3.6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+    }
+
+    .splash-tagline {
+      font-family: var(--mono);
+      font-size: clamp(1rem, 1.3vw + 0.6rem, 1.3rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0;
+      max-width: 100%;
+    }
+
+    .splash-image {
+      flex-shrink: 0;
+      width: 320px;
+      aspect-ratio: 4/3;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .splash-graphic {
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 700px) {
+      .splash { flex-direction: column-reverse; gap: 24px; text-align: center; }
+      .splash-text { max-width: 100%; }
+      .splash-tagline { max-width: 100%; }
+      .splash-image { width: 100%; max-width: 320px; }
+    }
+
+    /* ─── Theme stack ────────────────────────────────────────── */
+    .theme-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 36px;
+    }
+
+    .theme-block {
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .theme-eff { background: linear-gradient(135deg, rgba(226,104,54,0.22) 0%, rgba(255,255,255,0.05) 55%); }
+    .theme-op  { background: linear-gradient(135deg, rgba(34,147,204,0.22) 0%, rgba(255,255,255,0.05) 55%); }
+    .theme-si  { background: linear-gradient(135deg, rgba(74,156,51,0.22) 0%, rgba(255,255,255,0.05) 55%); }
+
+    .theme-eff[open] { border-color: rgba(226,104,54,0.4); }
+    .theme-op[open]  { border-color: rgba(34,147,204,0.4); }
+    .theme-si[open]  { border-color: rgba(74,156,51,0.4); }
+
+    .theme-block summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 24px 26px;
+      color: var(--text);
+    }
+
+    .theme-block summary::-webkit-details-marker { display: none; }
+
+    .theme-icon-badge {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+
+    .theme-eff .theme-icon-badge { background: rgba(226,104,54,0.16); }
+    .theme-op  .theme-icon-badge { background: rgba(34,147,204,0.16); }
+    .theme-si  .theme-icon-badge { background: rgba(74,156,51,0.16); }
+
+    .theme-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .theme-eff .theme-icon { color: var(--eff); }
+    .theme-op  .theme-icon { color: var(--op); }
+    .theme-si  .theme-icon { color: var(--si); }
+
+    .theme-heading {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .theme-name {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .theme-desc {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .theme-chevron {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .theme-block[open] .theme-chevron {
+      transform: rotate(180deg);
+    }
+
+    .theme-body {
+      padding: 0 26px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .theme-dim-card {
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dim-name {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .dim-desc {
+      display: block;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.5;
+    }
+
+    /* ─── Study summary ─────────────────────────────────────── */
+    .study-section {
+      margin-top: 48px;
+    }
+
+    .study-intro {
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0 0 16px;
+    }
+
+    .study-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 24px 0 28px;
+    }
+
+    .study-stat {
+      flex: 1;
+      min-width: 180px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      overflow: hidden;
+      padding: 20px 22px;
+      text-align: left;
+    }
+
+    .study-stat-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .study-stat-num {
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .study-stat-label {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .study-stat-list {
+      margin: 14px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      list-style: none;
+      padding-left: 0;
+      text-align: left;
+    }
+
+    .study-stat-list li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 0.92rem;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .study-stat-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .study-stat-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.5em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    /* ─── How to use steps ───────────────────────────────────── */
+    .use-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 24px 0 8px;
+    }
+
+    .use-step {
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      padding: 22px 24px;
+      text-align: left;
+    }
+
+    .use-step-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .use-step-num {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .use-step-name {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .use-step-desc {
+      color: rgba(255,255,255,0.72);
+      line-height: 1.55;
+      margin: 0 0 16px;
+    }
+
+    .rung-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rung {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .rung-label {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      min-width: 76px;
+    }
+
+    .rung-example {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.4;
+    }
+
+    .rung-weak     { background: rgba(226,104,54,0.08); }
+    .rung-weak     .rung-label { color: var(--eff); }
+    .rung-moderate { background: rgba(255,255,255,0.05); }
+    .rung-moderate .rung-label { color: rgba(255,255,255,0.75); }
+    .rung-strong   { background: rgba(74,156,51,0.1); }
+    .rung-strong   .rung-label { color: var(--si); }
+
+    .benchmark-list {
+      margin: 0;
+      padding-left: 0;
+    }
+
+    .benchmark-list li strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* ─── Press strip ────────────────────────────────────────── */
+    .press-strip {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      flex-wrap: wrap;
+      margin-top: 24px;
+      width: fit-content;
+    }
+
+    .press-strip-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .press-strip-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .press-strip-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .press-strip-links a svg {
+      width: 13px;
+      height: 13px;
+      color: var(--muted);
+    }
+
+    .press-strip-links a:hover {
+      color: var(--op);
+    }
+
+    .press-strip-links a:hover svg {
+      color: var(--op);
+    }
 
     .validation-content {
       color: var(--text);
@@ -206,7 +620,8 @@ h1 {
       letter-spacing: -0.01em;
     }
 
-    .validation-content h3 {
+    .validation-content h3,
+    .section-heading {
       font-family: var(--mono);
       font-size: 1rem;
       font-weight: 600;
@@ -264,6 +679,50 @@ h1 {
       font-style: italic;
       color: rgba(255,255,255,0.85);
     }
+
+    blockquote cite {
+      display: block;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-style: normal;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    blockquote cite::before {
+      content: '— ';
+    }
+
+    /* ─── Hook quote ─────────────────────────────────────────── */
+    .hook-quote {
+      margin: 0 0 44px;
+      padding: 24px 32px;
+      border-left: 4px solid var(--op);
+      background: linear-gradient(90deg, rgba(34,147,204,0.16) 0%, transparent 100%);
+      border-radius: 0 12px 12px 0;
+    }
+
+    .hook-quote p {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      font-size: clamp(0.95rem, 0.8vw + 0.6rem, 1.15rem);
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.005em;
+      color: var(--text);
+      margin: 0 0 12px;
+    }
+
+    .hook-quote cite {
+      display: block;
+      font-family: var(--mono);
+      font-style: normal;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .hook-quote cite::before { content: '— '; }
 
     .eff { color: var(--eff); font-weight: 600; }
     .op  { color: var(--op);  font-weight: 600; }
@@ -492,84 +951,240 @@ h1 {
 </head>
 
 <body>
+  <nav class="topbar" aria-label="Primary">
+    <span class="topbar-brand"><span class="brand">nexbax</span></span>
+    <div class="topbar-tabs">
+      <button class="topbar-tab active" data-panel="about">What is nexbax?</button>
+      <button class="topbar-tab" data-panel="validation">How can nexbax be used?</button>
+      <button class="topbar-tab" data-panel="team">Team</button>
+      <button class="topbar-tab" data-panel="cite">Cite</button>
+    </div>
+    <a class="button topbar-cta" href="https://arxiv.org/abs/2606.00359" target="_blank" rel="noopener">📄 Read the white paper</a>
+  </nav>
+
   <main class="wrap">
-
-    <header class="hero">
-      <div class="hero-title-row">
-        <h1><span class="brand">Nexbax</span></h1>
-        <span class="h1-sub">— The Next Billion AI Index</span>
-      </div>
-      <p class="subtitle">
-        <span class="subtitle-tagline">The compass for AI utility and adoption in the global majority.</span>
-      </p>
-      <div class="actions" style="margin-top: 20px;">
-        <a class="button" href="https://arxiv.org/abs/2606.00359" target="_blank" rel="noopener">📄 Read the white paper</a>
-      </div>
-    </header>
-
-    <!-- Content switcher -->
-    <nav class="tab-nav" aria-label="Content sections">
-      <button class="tab active" data-panel="about">About</button>
-      <button class="tab" data-panel="validation">Validation</button>
-      <button class="tab" data-panel="team">Team</button>
-      <button class="tab" data-panel="cite">Cite</button>
-    </nav>
 
     <!-- About panel -->
     <div class="panel active" id="panel-about">
+
+      <div class="splash">
+        <div class="splash-text">
+          <h2 class="splash-title">The next billion AI index</h2>
+          <p class="splash-tagline">The compass for AI utility and adoption in the global majority.</p>
+
+          <div class="press-strip">
+            <span class="press-strip-label">Featured in</span>
+            <div class="press-strip-links">
+              <a href="https://www.thehindu.com/news/national/karnataka/nexbax-ai-index-to-redefine-ai-adoption-in-india/article71038142.ece" target="_blank" rel="noopener">The Hindu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
+              <a href="https://thealliance.ai/" target="_blank" rel="noopener">AI Alliance <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="splash-image">
+          <svg class="splash-graphic" viewBox="22.5 2 275 206" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="splashGlow" cx="50%" cy="46%" r="60%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.28)" />
+                <stop offset="60%" stop-color="rgba(255,255,255,0.14)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+              </radialGradient>
+            </defs>
+            <circle cx="160" cy="112" r="92" fill="url(#splashGlow)" />
+            <circle cx="160" cy="112" r="88" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <circle cx="160" cy="112" r="60" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <circle cx="160" cy="112" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+              <line x1="160" y1="20" x2="160" y2="204" />
+              <line x1="68" y1="112" x2="252" y2="112" />
+              <line x1="97" y1="49" x2="223" y2="175" />
+              <line x1="223" y1="49" x2="97" y2="175" />
+            </g>
+            <polygon points="160,44 218,140 160,180 102,140" fill="var(--eff)" fill-opacity="0.32" stroke="var(--eff)" stroke-width="1.5" />
+            <polygon points="160,60 202,124 160,166 118,124" fill="var(--op)" fill-opacity="0.34" stroke="var(--op)" stroke-width="1.5" />
+            <polygon points="160,80 186,116 160,150 134,116" fill="var(--si)" fill-opacity="0.4" stroke="var(--si)" stroke-width="1.5" />
+            <circle cx="160" cy="44"  r="4" fill="var(--eff)" />
+            <circle cx="218" cy="140" r="4" fill="var(--eff)" />
+            <circle cx="102" cy="140" r="4" fill="var(--eff)" />
+            <circle cx="202" cy="124" r="3.5" fill="var(--op)" />
+            <circle cx="118" cy="124" r="3.5" fill="var(--op)" />
+            <circle cx="186" cy="116" r="3" fill="var(--si)" />
+            <circle cx="134" cy="116" r="3" fill="var(--si)" />
+            <circle cx="160" cy="112" r="5" fill="var(--text)" />
+            <path d="M160 6 L166 20 L154 20 Z" fill="rgba(255,255,255,0.55)" />
+          </svg>
+        </div>
+      </div>
+
+      <blockquote class="hook-quote">
+        <p>"Within the community, there's no consensus on what works for us...the index would help us as a community figure out what's best for us, beyond just building policy documents."</p>
+        <cite>Data scientist, Kenya</cite>
+      </blockquote>
+
+      <h3 class="section-heading">What is nexbax?</h3>
+
       <p>
-          The Next Billion AI Index (nexbax) addresses the measurement blind spot in next billion markets, in which AI progress cannot be equated with benchmark supremacy. The index evaluates generative AI systems—including models and agentic architectures—not by abstract performance metrics alone, but by their capacity to deliver economically sustainable, inclusive, and developmentally relevant value across constrained environments.
+          The Next Billion AI Index (nexbax) addresses the measurement blind spot in next billion markets, in which AI progress cannot be equated with benchmark supremacy. The index evaluates generative AI systems—including models and agentic architectures—not by performance alone, but by their capacity to deliver economically sustainable, inclusive, and developmentally relevant value across constrained environments.
         </p>
         <p>
-          Inspired by the precedent set by Stanford's Foundation Model Transparency Index, nexbax extends that momentum toward inclusivity, accessibility, and innovation for the next billion users, asking not only how powerful systems are, but how meaningfully they serve the global majority. Drawing on Prahalad's Bottom of the Pyramid principles, nexbax reinterprets them for the generative AI era through <strong>10 dimensions</strong> organised under <strong>3 themes: <span class="eff">Effective Efficiency</span>, <span class="op">Operational Practicality</span>, and <span class="si">Societal Integrity</span></strong>.
+          Inspired by the precedent set by Stanford's Foundation Model Transparency Index, nexbax extends that momentum toward inclusivity, accessibility, and innovation for the next billion users, asking not only how powerful systems are, but how meaningfully they serve the global majority.
         </p>
         <p>
-          With clear rubrics and comparative evaluations spanning model families, orchestration frameworks, and vertical solutions, nexbax enables benchmarking that goes beyond performance—rewarding technologies that are open, resilient, and socially aligned.
+          Nexbax is comprised of <strong>10 dimensions</strong> organised under <strong>3 themes: <span class="eff">Effective Efficiency</span>, <span class="op">Operational Practicality</span>, and <span class="si">Societal Integrity</span></strong>.
         </p>
 
-      <figure class="about-figure">
-        <div id="imgPlaceholder" class="placeholder">[ NEXBAX INFOGRAPHIC ]</div>
-        <img id="img" class="hidden" alt="Nexbax infographic illustrating themes and dimensions" />
-        <figcaption>
-          10 dimensions across
-          <span class="eff">Effective Efficiency</span>,
-          <span class="op">Operational Practicality</span>, and
-          <span class="si">Societal Integrity</span>.
-        </figcaption>
-      </figure>
+      <div class="theme-stack">
+        <details class="theme-block theme-eff" open>
+          <summary>
+            <span class="theme-icon-badge">
+              <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path><path d="M12 12 15.5 8.5"></path><path d="M12 6v2"></path></svg>
+            </span>
+            <span class="theme-heading">
+              <span class="theme-name">Effective Efficiency</span>
+              <span class="theme-desc">Can the system deliver maximum value per unit cost and resource?</span>
+            </span>
+            <svg class="theme-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="theme-body">
+            <div class="theme-dim-card"><span class="dim-name">Cost Effectiveness and Price Performance</span><span class="dim-desc">Does the system deliver strong performance relative to its total cost of ownership (usage, infrastructure, development, and deployment) for the target use case?</span></div>
+            <div class="theme-dim-card"><span class="dim-name">Resource Efficiency</span><span class="dim-desc">How efficiently does the system use compute, energy, bandwidth, and hardware resources to perform the task?</span></div>
+          </div>
+        </details>
+        <details class="theme-block theme-op" open>
+          <summary>
+            <span class="theme-icon-badge">
+              <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
+            </span>
+            <span class="theme-heading">
+              <span class="theme-name">Operational Practicality</span>
+              <span class="theme-desc">Can the system be adapted and sustained in heterogenous real-world settings?</span>
+            </span>
+            <svg class="theme-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="theme-body">
+            <div class="theme-dim-card"><span class="dim-name">Adaptability and Customizability</span><span class="dim-desc">How easily can the system be modified, fine-tuned, or extended to support new tasks, domains, or modalities?</span></div>
+            <div class="theme-dim-card"><span class="dim-name">Interoperability</span><span class="dim-desc">How easily does the system integrate with other tools, data sources, and infrastructure through standards, APIs, and plug-and-play components?</span></div>
+            <div class="theme-dim-card"><span class="dim-name">Resilience, Reliability, and Robustness</span><span class="dim-desc">How reliably does the system operate under real-world conditions such as poor connectivity, noisy inputs, or infrastructure instability?</span></div>
+            <div class="theme-dim-card"><span class="dim-name">Usability and Automation</span><span class="dim-desc">How easy is the system to deploy and operate, including availability of automation, templates, or low-code workflows?</span></div>
+            <div class="theme-dim-card"><span class="dim-name">Education and Empowerment</span><span class="dim-desc">Is there sufficient documentation, learning resources, and community support to help users build and maintain solutions?</span></div>
+          </div>
+        </details>
+        <details class="theme-block theme-si" open>
+          <summary>
+            <span class="theme-icon-badge">
+              <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </span>
+            <span class="theme-heading">
+              <span class="theme-name">Societal Integrity</span>
+              <span class="theme-desc">Does the system respect, represent, and include local values and does it allow for shared stewardship?</span>
+            </span>
+            <svg class="theme-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="theme-body">
+            <div class="theme-dim-card"><span class="dim-name">Trustworthiness and Ethics</span><span class="dim-desc">How transparently and responsibly does the system handle safety, security, privacy, bias, data governance, and user control?</span></div>
+            <div class="theme-dim-card"><span class="dim-name">Multiculturalism, Inclusivity, and Pluralism</span><span class="dim-desc">How well does the system support diverse languages, cultures, and accessibility needs across global user populations?</span></div>
+            <div class="theme-dim-card"><span class="dim-name">Openness and Collaboration</span><span class="dim-desc">How open is the technology to community participation through open standards, shared resources, and collaborative development?</span></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="study-section">
+        <h3 class="section-heading">What do the next billion users have to say?</h3>
+
+        <p class="study-intro">
+          We tested nexbax with eleven experts, which provided early signal on its efficacy and usefulness in capturing deployment considerations.
+        </p>
+
+        <div class="study-stats">
+          <div class="study-stat">
+            <div class="study-stat-top">
+              <span class="study-stat-num">11</span>
+              <span class="study-stat-label">Experts interviewed</span>
+            </div>
+            <ul class="study-stat-list">
+              <li>Founders / CTOs</li>
+              <li>Developers / Engineers</li>
+              <li>Product / Analytics leads</li>
+            </ul>
+          </div>
+          <div class="study-stat">
+            <div class="study-stat-top">
+              <span class="study-stat-num">4</span>
+              <span class="study-stat-label">Countries represented</span>
+            </div>
+            <ul class="study-stat-list">
+              <li>India</li>
+              <li>Kenya</li>
+              <li>Ghana</li>
+              <li>United States</li>
+            </ul>
+          </div>
+          <div class="study-stat">
+            <div class="study-stat-top">
+              <span class="study-stat-num">3</span>
+              <span class="study-stat-label">Top dimensions cited</span>
+            </div>
+            <ul class="study-stat-list">
+              <li>Cost effectiveness</li>
+              <li>Usability &amp; automation</li>
+              <li>Trustworthiness &amp; ethics</li>
+            </ul>
+          </div>
+        </div>
+
+        <blockquote>"All the tools that we use to evaluate our customers beyond localization, you hit all of them, ease of use, reliability, the cost, the set up time. Those are the same types of things that we use to pick our vendors."<cite>Product manager, India</cite></blockquote>
+      </div>
     </div>
 
     <!-- Validation panel -->
     <div class="panel" id="panel-validation">
       <div class="validation-content">
 
-        <h2>Formative Study</h2>
+        <h2>How can <em>nexbax</em> be used?</h2>
 
-        <p>A formative evaluation of nexbax with eleven experts provided early signal on its efficacy in capturing deployment considerations and its usefulness for practitioners.</p>
+        <div class="use-steps">
+          <div class="use-step">
+            <div class="use-step-top">
+              <span class="use-step-num">1</span>
+              <span class="use-step-name">Define rubrics per dimension</span>
+            </div>
+            <p class="use-step-desc">Each dimension gets a ladder, e.g. weak, moderate, strong or feasible, potential, proven. Applied to developer facing system properties in this first version.</p>
+            <ul class="rung-list">
+              <li class="rung rung-weak"><span class="rung-label">Weak</span><span class="rung-example">e.g., no fine-tuning, cloud-only, English defaults</span></li>
+              <li class="rung rung-moderate"><span class="rung-label">Moderate</span><span class="rung-example">e.g., some adapters, major languages, basic safety docs</span></li>
+              <li class="rung rung-strong"><span class="rung-label">Strong</span><span class="rung-example">e.g., modular, edge-viable, community governance</span></li>
+            </ul>
+          </div>
 
-        <p>Full details can be found in our <a href="https://arxiv.org/abs/2606.00359" target="_blank" rel="noopener">white paper</a>.</p>
+          <div class="use-step">
+            <div class="use-step-top">
+              <span class="use-step-num">2</span>
+              <span class="use-step-name">Build on existing benchmarks</span>
+            </div>
+            <p class="use-step-desc">Where they exist, established benchmarks inform dimensions. Where they don't, proxy evidence and practitioner judgment fill the gap.</p>
+            <ul class="study-stat-list benchmark-list">
+              <li><strong>Resource efficiency</strong>: MLPerf, AI Energy Score, Intelligence per Watt</li>
+              <li><strong>Multiculturalism and inclusivity</strong>: FLORES-200, MMTEB, low-resource benchmarks</li>
+              <li><strong>Trustworthiness</strong>: MLCommons AILuminate, DecodingTrust</li>
+              <li><strong>Adaptability</strong>: Proxy: fine-tuning APIs, adapter ecosystems</li>
+            </ul>
+          </div>
 
-        <h3>What we did</h3>
+          <div class="use-step">
+            <div class="use-step-top">
+              <span class="use-step-num">3</span>
+              <span class="use-step-name">Co-design with local stakeholders</span>
+            </div>
+            <p class="use-step-desc">For the global majority, usefulness is context-dependent. Rubrics must be defined and adapted with local communities.</p>
+            <ul class="study-stat-list benchmark-list">
+              <li>Choose which dimensions matter most for your use case</li>
+              <li>Validate what "strong" means in your deployment context</li>
+              <li>Surface trade-offs that are invisible from the outside</li>
+              <li>Develop a vocabulary to reason together</li>
+            </ul>
+          </div>
+        </div>
 
-        <p>We conducted an evaluation of nexbax with eleven subject matter experts working on AI products for next billion markets, including founders, developers, and product leaders across India, Kenya, and Ghana. Over the course of one-hour interviews, participants applied the nexbax dimensions to three common AI configurations: open-weight models, closed models, and model-plus-orchestration systems. The goal was to assess whether the index was clear, useful, and accurate from the perspective of practitioners who build and deploy AI in these contexts.</p>
-
-        <h3>What we found</h3>
-
-        <p>Experts broadly felt the index captured the factors that matter most in their work:</p>
-        <blockquote>"All the tools that we use to evaluate our customers beyond localization, you hit all of them, ease of use, reliability, the cost, the set up time. Those are the same types of things that we use to pick our vendors."</blockquote>
-
-        <p>The three most important dimensions for this group were <strong>cost effectiveness</strong>, <strong>usability &amp; automation</strong>, and <strong>trustworthiness &amp; ethics</strong>, spanning all three nexbax themes. This provides early evidence that each theme captures a distinct and meaningful aspect of real-world decision-making.</p>
-
-        <p>Participants also saw practical value in having a shared evaluation framework. One described it as an <em>"elimination mechanism"</em> for ruling out technologies that score poorly across dimensions; another said it <em>"would help me choose the right models to use."</em> A developer reflected on the absence of community consensus today:</p>
-        <blockquote>"Within the community, there's no consensus on what works for us...the index would help us as a community figure out what's best for us, beyond just building policy documents."</blockquote>
-
-        <h3>What we've improved</h3>
-
-        <p>Participants noted that numerical ratings alone can obscure important nuance. For example, a cost effectiveness score carries different implications depending on whether the focus is upfront setup costs or long-term pricing. In response, future evaluations will include written explanations alongside ratings, and will specify the domain and deployment context to help readers assess relevance to their own situation.</p>
-
-        <p>On usability, most participants found the rubrics straightforward to apply, though some noted they benefited from researcher guidance during the session. We have since added clearer definitions for each dimension, broader examples covering a wider range of use cases, and renamed dimensions where terminology caused confusion. For instance, <em>"Robustness (Resilience and Reliability)"</em> was renamed to <em>"Resilience, Reliability, and Robustness"</em> after several participants interpreted robustness as referring to output accuracy.</p>
-
-        <h2>Next Steps</h2>
+        <h3 class="section-heading">Next steps</h3>
 
         <p>We are continuing to improve nexbax and welcome your feedback.</p>
 
@@ -577,7 +1192,6 @@ h1 {
           <iframe src="https://forms.monday.com/forms/embed/096e27df7246426e32bc91925f30926b?r=use1"
                   loading="lazy"></iframe>
         </div>
-      </div>
       </div>
     </div>
 
@@ -645,7 +1259,7 @@ h1 {
             <img src="assets/team/hiwot.jpeg" alt="Hiwot Tadesse" />
             <div class="team-name">Hiwot Tadesse</div>
           </a>
-          <div class="team-affil">IBM Research</div>
+          <div class="team-affil">Harvard University</div>
         </div>
         <div class="team-card">
           <a href="https://www.linkedin.com/in/kushvarshney" target="_blank" rel="noopener">
@@ -691,18 +1305,19 @@ h1 {
 
         <pre class="cite-entry" id="cite-mla">Rawat, Ambrish, et al. "Next-Billion AI Index: The Compass for AI Utility and Adoption in the Global Majority." arXiv, 29 May 2026, arxiv.org/abs/2606.00359.</pre>
       </div>
+      </div>
     </div>
 
   </main>
 
   <script>
-    const tabs   = document.querySelectorAll('.tab');
+    const tabs   = document.querySelectorAll('.topbar-tab');
     const panels = document.querySelectorAll('.panel');
 
     function activateTab(panelId) {
       tabs.forEach(t => t.classList.remove('active'));
       panels.forEach(p => p.classList.remove('active'));
-      const tab = document.querySelector(`.tab[data-panel="${panelId}"]`);
+      const tab = document.querySelector(`.topbar-tab[data-panel="${panelId}"]`);
       const panel = document.getElementById('panel-' + panelId);
       if (tab && panel) {
         tab.classList.add('active');
@@ -737,11 +1352,6 @@ h1 {
       });
     }
 
-    const img         = document.getElementById("img");
-    const placeholder = document.getElementById("imgPlaceholder");
-    img.onload  = () => { img.classList.remove("hidden"); placeholder.classList.add("hidden"); };
-    img.onerror = () => {};
-    img.src = "nexbax-infographic.png";
   </script>
 </body>
 </html>
