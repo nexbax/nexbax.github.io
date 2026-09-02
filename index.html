@@ -172,6 +172,7 @@
     html[data-tab] .panel { display: none; }
     html[data-tab="about"] #panel-about,
     html[data-tab="validation"] #panel-validation,
+    html[data-tab="voices"] #panel-voices,
     html[data-tab="team"] #panel-team,
     html[data-tab="cite"] #panel-cite {
       display: block;
@@ -180,6 +181,7 @@
     html[data-tab] .topbar-tab.active { color: var(--muted); font-weight: 600; }
     html[data-tab="about"] .topbar-tab[data-panel="about"],
     html[data-tab="validation"] .topbar-tab[data-panel="validation"],
+    html[data-tab="voices"] .topbar-tab[data-panel="voices"],
     html[data-tab="team"] .topbar-tab[data-panel="team"],
     html[data-tab="cite"] .topbar-tab[data-panel="cite"] {
       color: var(--op);
@@ -369,7 +371,7 @@
 
     /* ─── Study summary ─────────────────────────────────────── */
     .study-section {
-      margin-top: 48px;
+      margin-top: 0;
     }
 
     .study-intro {
@@ -464,7 +466,7 @@
     .use-step {
       border-radius: var(--radius);
       border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.05);
+      background: rgba(255,255,255,0.82);
       padding: 22px 24px;
       text-align: left;
     }
@@ -481,13 +483,13 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.22);
+      border: 1px solid rgba(0,0,0,0.18);
       display: grid;
       place-items: center;
       font-family: var(--mono);
       font-size: 0.95rem;
       font-weight: 700;
-      color: var(--muted);
+      color: rgba(0,0,0,0.5);
     }
 
     .use-step-name {
@@ -495,11 +497,11 @@
       font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.01em;
-      color: var(--text);
+      color: #14161c;
     }
 
     .use-step-desc {
-      color: rgba(255,255,255,0.72);
+      color: rgba(0,0,0,0.68);
       line-height: 1.55;
       margin: 0 0 16px;
     }
@@ -519,7 +521,7 @@
       gap: 12px;
       padding: 10px 14px;
       border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.1);
+      border: 1px solid rgba(0,0,0,0.08);
     }
 
     .rung-label {
@@ -533,14 +535,14 @@
 
     .rung-example {
       font-size: 0.9rem;
-      color: rgba(255,255,255,0.7);
+      color: rgba(0,0,0,0.65);
       line-height: 1.4;
     }
 
-    .rung-weak     { background: rgba(226,104,54,0.08); }
+    .rung-weak     { background: rgba(226,104,54,0.1); }
     .rung-weak     .rung-label { color: var(--eff); }
-    .rung-moderate { background: rgba(255,255,255,0.05); }
-    .rung-moderate .rung-label { color: rgba(255,255,255,0.75); }
+    .rung-moderate { background: rgba(0,0,0,0.04); }
+    .rung-moderate .rung-label { color: rgba(0,0,0,0.6); }
     .rung-strong   { background: rgba(74,156,51,0.1); }
     .rung-strong   .rung-label { color: var(--si); }
 
@@ -550,22 +552,36 @@
     }
 
     .benchmark-list li strong {
-      color: var(--text);
+      color: #14161c;
       font-weight: 700;
+    }
+
+    .use-step .study-stat-list li {
+      color: rgba(0,0,0,0.72);
+    }
+
+    .use-step .study-stat-list li::before {
+      background: rgba(0,0,0,0.35);
+    }
+
+    .use-step .study-stat-list {
+      border-top-color: rgba(0,0,0,0.1);
     }
 
     /* ─── Press strip ────────────────────────────────────────── */
     .press-strip {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       padding: 12px 18px;
       border-radius: 999px;
       background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.1);
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      white-space: nowrap;
       margin-top: 24px;
       width: fit-content;
+      max-width: none;
     }
 
     .press-strip-label {
@@ -579,8 +595,8 @@
 
     .press-strip-links {
       display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
+      gap: 14px;
+      flex-wrap: nowrap;
     }
 
     .press-strip-links a {
@@ -955,7 +971,8 @@
     <span class="topbar-brand"><span class="brand">nexbax</span></span>
     <div class="topbar-tabs">
       <button class="topbar-tab active" data-panel="about">What is nexbax?</button>
-      <button class="topbar-tab" data-panel="validation">How can nexbax be used?</button>
+      <button class="topbar-tab" data-panel="validation">Using nexbax</button>
+      <button class="topbar-tab" data-panel="voices">User voices</button>
       <button class="topbar-tab" data-panel="team">Team</button>
       <button class="topbar-tab" data-panel="cite">Cite</button>
     </div>
@@ -976,7 +993,8 @@
             <span class="press-strip-label">Featured in</span>
             <div class="press-strip-links">
               <a href="https://www.thehindu.com/news/national/karnataka/nexbax-ai-index-to-redefine-ai-adoption-in-india/article71038142.ece" target="_blank" rel="noopener">The Hindu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
-              <a href="https://thealliance.ai/" target="_blank" rel="noopener">AI Alliance <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
+              <a href="https://github.com/The-AI-Alliance/community/blob/main/events/2026/06-24-2026-Sovereign-AI-for-Business-and-Society.md" target="_blank" rel="noopener">AI Alliance <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
+              <a href="https://www.linkedin.com/feed/update/urn:li:activity:7430194907790589952/" target="_blank" rel="noopener">India AI Impact Summit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
             </div>
           </div>
         </div>
@@ -1087,6 +1105,10 @@
         </details>
       </div>
 
+    </div>
+
+    <!-- User voices panel -->
+    <div class="panel" id="panel-voices">
       <div class="study-section">
         <h3 class="section-heading">What do the next billion users have to say?</h3>
 
@@ -1139,7 +1161,7 @@
     <div class="panel" id="panel-validation">
       <div class="validation-content">
 
-        <h2>How can <em>nexbax</em> be used?</h2>
+        <h2>How can nexbax be used in practice?</h2>
 
         <div class="use-steps">
           <div class="use-step">
