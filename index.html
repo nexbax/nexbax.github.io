@@ -4,9 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <script>
+    // Shareable tab links, e.g. nexbax.github.io/#use-cases (URL slug -> panel id).
+    // Applied before first paint so a linked tab opens without a flash of the default tab.
+    window.nexbaxTabSlugs = {
+      'about':        'about',
+      'using-nexbax': 'validation',
+      'use-cases':    'usecases',
+      'user-voices':  'voices',
+      'team':         'team',
+      'cite':         'cite'
+    };
     (function () {
-      var saved = sessionStorage.getItem('nexbax-tab');
-      if (saved) document.documentElement.setAttribute('data-tab', saved);
+      var tab = window.nexbaxTabSlugs[location.hash.slice(1)];
+      if (tab) document.documentElement.setAttribute('data-tab', tab);
     })();
   </script>
   <title>Nexbax — The Next Billion AI Index</title>
@@ -1366,7 +1376,7 @@
         </div>
 
         <p class="practice-link-row">
-          <a class="practice-link" href="#usecases" data-goto="usecases"><span>See how people have used nexbax in practice</span><span class="practice-link-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></span></a>
+          <a class="practice-link" href="#use-cases" data-goto="usecases"><span>See how people have used nexbax in practice</span><span class="practice-link-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></span></a>
         </p>
 
         <h3 class="section-heading">Next steps</h3>
@@ -1531,25 +1541,44 @@
       document.documentElement.removeAttribute('data-tab');
     }
 
+    // ─── Tab <-> URL hash ─────────────────────────────────────
+    const SLUGS = window.nexbaxTabSlugs;                       // slug -> panel id
+    const SLUG_FOR = {};                                       // panel id -> slug
+    Object.keys(SLUGS).forEach(slug => { SLUG_FOR[SLUGS[slug]] = slug; });
+
+    function tabFromHash() {
+      return SLUGS[location.hash.slice(1)] || 'about';
+    }
+
+    // Show a tab and put its link in the address bar (the default tab gets the plain URL).
+    function showTab(panelId, opts) {
+      activateTab(panelId);
+      const url = panelId === 'about'
+        ? location.pathname + location.search
+        : location.pathname + location.search + '#' + SLUG_FOR[panelId];
+      if (url !== location.pathname + location.search + location.hash) {
+        history.pushState(null, '', url);
+      }
+      if (opts && opts.scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        activateTab(tab.dataset.panel);
-        sessionStorage.setItem('nexbax-tab', tab.dataset.panel);
-      });
+      tab.addEventListener('click', () => showTab(tab.dataset.panel));
     });
 
     // In-page links that open another tab (e.g. "See how people have used nexbax in practice")
     document.querySelectorAll('[data-goto]').forEach(link => {
       link.addEventListener('click', e => {
         e.preventDefault();
-        activateTab(link.dataset.goto);
-        sessionStorage.setItem('nexbax-tab', link.dataset.goto);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showTab(link.dataset.goto, { scrollTop: true });
       });
     });
 
-    const saved = sessionStorage.getItem('nexbax-tab');
-    if (saved) activateTab(saved);
+    // Back/forward buttons and hand-edited hashes
+    window.addEventListener('popstate', () => activateTab(tabFromHash()));
+    window.addEventListener('hashchange', () => activateTab(tabFromHash()));
+
+    activateTab(tabFromHash());
 
     document.querySelectorAll('.cite-tab').forEach(tab => {
       tab.addEventListener('click', () => {
