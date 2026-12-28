@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swasthya Sahayak: Offline Workflow Support for ASHA Health Workers — Nexbax</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Tokens and shell copied from the main site (index.html) */
+    :root {
+      --eff:   #E26836;
+      --op:    #2293CC;
+      --si:    #4A9C33;
+      --text:  #e8edf5;
+      --muted: rgba(255,255,255,0.50);
+      --border: rgba(255,255,255,0.08);
+      --grid:  rgba(255,255,255,0.07);
+      --mono:  'JetBrains Mono', 'Fira Code', monospace;
+      --serif: 'Fraunces', Georgia, serif;
+      --radius: 12px;
+      --content-max: 720px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    a, button { cursor: pointer; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--text);
+      font: 500 16px/1.65 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      -webkit-font-smoothing: antialiased;
+      background:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 60% at 0% 0%,   rgba(226,104,54,0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 100% 0%,  rgba(34,147,204,0.30) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(74,156,51,0.30)  0%, transparent 55%),
+        linear-gradient(160deg, #120e2e 0%, #0d1a2e 40%, #0a2210 100%);
+      background-size: 80px 80px, 80px 80px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 56px 48px 80px;
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 32px 18px 56px; }
+      /* iOS Safari fix: background-attachment: fixed causes paint bugs */
+      html, body { background-attachment: scroll; }
+    }
+
+    /* ─── Top nav bar (same as main site) ─────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding: 10px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 12, 24, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .topbar-brand {
+      font-family: var(--serif);
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      margin: 0;
+      flex-shrink: 0;
+      line-height: 1.65;
+    }
+    .topbar-brand:hover { text-decoration: none; }
+
+    .topbar-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .topbar-tab {
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      padding: 6px 0;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    .topbar-tab:hover { color: rgba(255,255,255,0.85); text-decoration: none; }
+
+    .topbar-tab.active {
+      color: var(--op);
+      font-weight: 800;
+    }
+
+    .topbar-cta { flex-shrink: 0; }
+
+    @media (max-width: 700px) {
+      .topbar {
+        padding: 14px 20px;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+      }
+      .topbar-tabs {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        gap: 20px;
+        justify-content: flex-start;
+      }
+      .topbar-cta { order: 2; margin-left: auto; }
+    }
+
+    .brand {
+      display: inline;
+      background: linear-gradient(90deg, var(--eff) 0%, var(--op) 48%, var(--si) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: grad-shift 6s ease-in-out infinite;
+      background-size: 200% 100%;
+    }
+
+    @keyframes grad-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50%       { background-position: 100% 50%; }
+    }
+
+    a { color: var(--op); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .button:hover {
+      border-color: rgba(34,147,204,0.5);
+      box-shadow: 0 0 12px rgba(34,147,204,0.20);
+      text-decoration: none;
+    }
+
+    .eff { color: var(--eff); }
+    .op  { color: var(--op); }
+    .si  { color: var(--si); }
+
+    p { margin: 0 0 1rem; }
+
+    /* ─── Blog post ──────────────────────────────────────────── */
+    .post {
+      max-width: var(--content-max);
+      margin: 0 auto;
+    }
+
+    .post-header {
+      margin-bottom: 44px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .post-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 3vw + 1rem, 3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 22px;
+    }
+
+    .post-byline {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .post-byline a { font-weight: 700; }
+
+    .post-affil {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+
+    .post h2 {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin: 48px 0 16px;
+    }
+
+    .post-header + h2 { margin-top: 0; }
+
+    .post p a,
+    .post li a {
+      text-decoration: underline;
+      text-decoration-color: rgba(34,147,204,0.45);
+      text-underline-offset: 3px;
+    }
+    .post p a:hover,
+    .post li a:hover { text-decoration-color: var(--op); }
+
+    /* Bulleted list with bold lead-ins */
+    .post-list {
+      list-style: none;
+      margin: 0 0 1rem;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .post-list li {
+      position: relative;
+      padding: 14px 18px 14px 34px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.85);
+    }
+
+    .post-list li::before {
+      content: '';
+      position: absolute;
+      left: 16px;
+      top: calc(14px + 0.62em);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--op);
+    }
+
+    .post-list li strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Nexbax lens tables */
+    .lens-table-wrap {
+      margin: 24px 0;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: rgba(255,255,255,0.04);
+      box-shadow: 0 4px 32px rgba(0,0,0,0.30);
+    }
+
+    .lens-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .lens-table col.dim-col { width: 11rem; }
+
+    .lens-table thead th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.88);
+      padding: 12px 18px;
+      background: rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Single left-aligned heading spanning the table (strengths / opportunities) */
+    .lens-table thead th.lens-solo-head {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      padding: 14px 18px;
+    }
+
+    .lens-table tbody th,
+    .lens-table tbody td {
+      vertical-align: top;
+      padding: 16px 18px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      overflow-wrap: anywhere;
+    }
+
+    .lens-table tbody tr:first-child th,
+    .lens-table tbody tr:first-child td { border-top: none; }
+
+    .lens-table tbody th {
+      text-align: left;
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+      border-left: 3px solid transparent;
+    }
+
+    .lens-table tbody td {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .lens-table tr.row-eff { background: linear-gradient(90deg, rgba(226,104,54,0.16) 0%, transparent 45%); }
+    .lens-table tr.row-op  { background: linear-gradient(90deg, rgba(34,147,204,0.16) 0%, transparent 45%); }
+    .lens-table tr.row-si  { background: linear-gradient(90deg, rgba(74,156,51,0.16) 0%, transparent 45%); }
+
+    .lens-table tr.row-eff th { border-left-color: var(--eff); }
+    .lens-table tr.row-op  th { border-left-color: var(--op); }
+    .lens-table tr.row-si  th { border-left-color: var(--si); }
+
+    /* Bullets inside table cells, dot coloured by the row's theme */
+    .cell-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cell-list li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .cell-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .row-eff .cell-list li::before { background: var(--eff); }
+    .row-op  .cell-list li::before { background: var(--op); }
+    .row-si  .cell-list li::before { background: var(--si); }
+
+    @media (max-width: 600px) {
+      .post h2 { font-size: 1.4rem; margin-top: 40px; }
+      .post-list li { padding: 12px 14px 12px 30px; }
+      .post-list li::before { left: 13px; top: calc(12px + 0.62em); }
+      .lens-table col.dim-col { width: 7.5rem; }
+      .lens-table thead th { padding: 10px 12px; font-size: 0.76rem; }
+      .lens-table thead th.lens-solo-head { padding: 12px; font-size: 0.88rem; }
+      .lens-table tbody th,
+      .lens-table tbody td { padding: 12px; }
+      .lens-table tbody th { font-size: 0.95rem; }
+      .lens-table tbody td { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="topbar" aria-label="Primary">
+    <a class="topbar-brand" href="../index.html" data-panel="about"><span class="brand">nexbax</span></a>
+    <div class="topbar-tabs">
+      <a class="topbar-tab" href="../index.html" data-panel="about">What is nexbax?</a>
+      <a class="topbar-tab" href="../index.html" data-panel="validation">Using nexbax</a>
+      <a class="topbar-tab active" href="../index.html" data-panel="usecases" aria-current="page">Use cases</a>
+      <a class="topbar-tab" href="../index.html" data-panel="voices">User voices</a>
+      <a class="topbar-tab" href="../index.html" data-panel="team">Team</a>
+      <a class="topbar-tab" href="../index.html" data-panel="cite">Cite</a>
+    </div>
+    <a class="button topbar-cta" href="https://arxiv.org/abs/2606.00359" target="_blank" rel="noopener">📄 Read the white paper</a>
+  </nav>
+
+  <main class="wrap">
+    <article class="post">
+
+      <header class="post-header">
+        <h1 class="post-title">Swasthya Sahayak:<br />Offline Workflow Support for ASHA Health Workers</h1>
+        <p class="post-byline">
+          <strong><a href="https://www.linkedin.com/in/rushikesh-joshi-85922b214/" target="_blank" rel="noopener">Rushikesh Joshi</a>, <a href="https://www.linkedin.com/in/divyam-jain-62989b281/" target="_blank" rel="noopener">Divyam Jain</a>, <a href="https://shubhobm.github.io/" target="_blank" rel="noopener">Subhabrata Majumdar</a></strong><br />
+          <span class="post-affil">Indian Institute of Management Bangalore</span>
+        </p>
+      </header>
+
+      <h2>Swasthya Sahayak Prototype</h2>
+
+      <p>India’s roughly one million <a href="https://en.wikipedia.org/wiki/Accredited_Social_Health_Activist" target="_blank" rel="noopener">Accredited Social Health Activists</a> (ASHAs) bridge rural communities and the public health system across antenatal care, immunisation, institutional deliveries, newborn visits, patient escorts, and medicine kits. Because most of their remuneration is performance-linked, workers must record activities across multiple registers and assemble paper evidence, often paying out of pocket for photocopies and travel, before incentives are verified and released. Prior research shows that digital tools frequently add a parallel burden rather than easing the load when paper registers remain mandatory or when apps reject incomplete entries.</p>
+
+      <p>Developed at <a href="https://www.iimb.ac.in/" target="_blank" rel="noopener">IIM Bangalore</a>, Swasthya Sahayak is a prototype Android app designed to help ASHAs draft administrative records once and reuse them across downstream tasks. Rather than answering clinical questions or duplicating existing scheme chatbots (such as <a href="https://play.google.com/store/apps/details?id=com.ayushmaanbharat" target="_blank" rel="noopener">Ayushman Sarathi</a>) or surveillance platforms (such as <a href="https://ihip.mohfw.gov.in/idsp/" target="_blank" rel="noopener">IHIP</a>), the project focuses on repetitive paperwork around service delivery.</p>
+
+      <h2>The AI and Technical Approach</h2>
+
+      <p>Instead of relying on an always-on cloud model, Swasthya Sahayak runs locally on the phone as a 13 MB Capacitor/web application backed by WebAssembly SQLite, bundled English and Hindi <a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener">Tesseract OCR</a> models, pdf.js, jsPDF, and Android’s on-device speech recogniser. Workers can capture information by tapping visual buttons, typing, or speaking in English or Hindi, or by photographing printed bills and slips with every automated draft requiring explicit worker confirmation before anything is saved.</p>
+
+      <p>Its technical components and safeguards are structured as follows.</p>
+
+      <ul class="post-list">
+        <li><strong>Default on-device rules:</strong> Deterministic rules parse English and Hindi notes into structured fields (work type, date, headcount, location, follow-up, and session-specific tallies such as vaccines given), flag medical questions without answering them, and leave unstated fields blank. Across 64 synthetic bilingual notes, these rules achieved 81% exact match (78% English, 84% Hindi), 1.00 precision, 0% unsupported values, and 3 ms median latency on a PC.</li>
+        <li><strong>Document reading (OCR):</strong> Printed receipts, payment advice, stock slips, and claim forms are read locally after cropping and rotation, showing source locations and keeping personal expenses, programme funds, and stock in separate ledgers. All fields were read across 24 synthetic receipt images, whereas a real shop bill with handwritten amounts was not read.</li>
+        <li><strong>Optional local and cloud models:</strong> A local <a href="https://ollama.com/library/qwen2.5:1.5b" target="_blank" rel="noopener">Qwen 2.5 1.5B</a> model via Ollama on a same-Wi-Fi laptop scored lower on the synthetic test set (63% exact match, 4% unsupported values, 7.8 s median latency). An opt-in cloud path (Gemini 3.5 Flash-Lite) is off by default, masks certain numbers and previews prompts, and is flagged as unsuitable for real public-health data due to privacy/<a href="https://en.wikipedia.org/wiki/Digital_Personal_Data_Protection_Act,_2023" target="_blank" rel="noopener">DPDP</a> considerations, 5% unsupported values in testing, and negative net accuracy gain over the free rules.</li>
+        <li><strong>Evidence-driven safeguards:</strong> Any saved work record can be edited with version history preserved, only work type is mandatory, large-text and Hindi options are included, and medical questions are blocked from cloud transmission.</li>
+      </ul>
+
+      <h2>An Initial Reading Through the Nexbax Lens</h2>
+
+      <p>Nexbax provides a useful structure for validating how Swasthya Sahayak meets the usage needs of ASHAs in their working context and identifying opportunities for further improvement. Viewed through the nexbax lens, the prototype exemplifies the index’s core shift from capability to viable preconditions while exposing the gap between developer self-assessment and situated field evidence:</p>
+
+      <div class="lens-table-wrap">
+        <table class="lens-table">
+          <colgroup><col class="dim-col" /><col /></colgroup>
+          <thead>
+            <tr><th scope="colgroup" colspan="2" class="lens-solo-head">Nexbax strengths</th></tr>
+          </thead>
+          <tbody>
+            <tr class="row-eff"><th scope="row" class="eff">Effective efficiency</th><td><ul class="cell-list">
+              <li>Zero server, subscription, or data cost by default</li>
+              <li>13 MB app size, 0.63 s cold start, and 177 MB memory on an Android 16 (7.4 GB RAM) phone</li>
+              <li>3 ms rule parsing and 3.2 s median receipt OCR on PC, outperforming heavier local/cloud models on synthetic notes</li>
+            </ul></td></tr>
+            <tr class="row-op"><th scope="row" class="op">Operational practicality</th><td><ul class="cell-list">
+              <li>Runs offline with checksum duplicate checks, exact backup/restore, and no guessing on unreadable images</li>
+              <li>Keeps forms, schedules, and question sets in separate config files</li>
+              <li>Exports form-shaped CSV/PDF</li>
+              <li>Offers tap-first entry, large text, edit history, no forced non-essential fields, a 5-step guide, and a 6-part video</li>
+            </ul></td></tr>
+            <tr class="row-si"><th scope="row" class="si">Social integrity</th><td><ul class="cell-list">
+              <li>Enforces human-in-the-loop confirmation, text-free audit logs, local-only medical question flagging, and opt-in cloud masking/previews</li>
+              <li>Provides a full Hindi UI (84% exact on Hindi notes)</li>
+              <li>Uses open-source components</li>
+            </ul></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lens-table-wrap">
+        <table class="lens-table">
+          <colgroup><col class="dim-col" /><col /></colgroup>
+          <thead>
+            <tr><th scope="colgroup" colspan="2" class="lens-solo-head">Nexbax opportunities</th></tr>
+          </thead>
+          <tbody>
+            <tr class="row-eff"><th scope="row" class="eff">Effective efficiency</th><td><ul class="cell-list">
+              <li>Validating footprint and efficiency on budget hardware</li>
+              <li>Establishing a clear total-cost-of-ownership baseline for any future paid or on-premises model deployment</li>
+            </ul></td></tr>
+            <tr class="row-op"><th scope="row" class="op">Operational practicality</th><td><ul class="cell-list">
+              <li>Aligning exports field-for-field with official forms (such as Karnataka registers and claim forms)</li>
+              <li>Enabling non-developer configuration of forms and languages</li>
+              <li>Supporting handwritten amounts</li>
+              <li>Pairing the app with native-speaker review, trainer materials, and in-person onboarding</li>
+            </ul></td></tr>
+            <tr class="row-si"><th scope="row" class="si">Social integrity</th><td><ul class="cell-list">
+              <li>Strengthening name redaction, regional dialect/accent coverage, and Kannada support</li>
+              <li>Completing independent privacy and DPDP Act reviews</li>
+              <li>Publishing the codebase under an open licence with a public contribution path</li>
+            </ul></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lens-table-wrap">
+        <table class="lens-table">
+          <colgroup><col class="dim-col" /><col /></colgroup>
+          <thead>
+            <tr><th scope="colgroup" colspan="2" class="lens-solo-head">Questions to investigate</th></tr>
+          </thead>
+          <tbody>
+            <tr class="row-eff"><th scope="row" class="eff">Effective efficiency</th><td><ul class="cell-list">
+              <li>How do battery drain, on-device OCR latency, and memory behave on low-cost (2–3 GB RAM) phones?</li>
+              <li>What are the real-world cost trade-offs if paid or on-premises models are ever used?</li>
+            </ul></td></tr>
+            <tr class="row-op"><th scope="row" class="op">Operational practicality</th><td><ul class="cell-list">
+              <li>Can state registers and new languages be adapted without developer intervention?</li>
+              <li>How do exports perform against official formats?</li>
+              <li>How do handwritten bills and power or storage limits affect reliability?</li>
+              <li>Does the tool save ASHAs time alongside paper diaries in field trials?</li>
+            </ul></td></tr>
+            <tr class="row-si"><th scope="row" class="si">Social integrity</th><td><ul class="cell-list">
+              <li>How accurate and reliable are voice, OCR, and rule interpretations across rural dialects, accents, and additional languages like Kannada?</li>
+              <li>What governance, redaction, and licensing steps are needed for multi-stakeholder adoption?</li>
+            </ul></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </article>
+  </main>
+
+  <script>
+    // Nav links open the matching tab on the main page (it reads this key on load).
+    document.querySelectorAll('.topbar a[data-panel]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        try { sessionStorage.setItem('nexbax-tab', link.dataset.panel); } catch (e) {}
+      });
+    });
+  </script>
+</body>
+</html>

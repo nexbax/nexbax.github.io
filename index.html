@@ -172,6 +172,7 @@
     html[data-tab] .panel { display: none; }
     html[data-tab="about"] #panel-about,
     html[data-tab="validation"] #panel-validation,
+    html[data-tab="usecases"] #panel-usecases,
     html[data-tab="voices"] #panel-voices,
     html[data-tab="team"] #panel-team,
     html[data-tab="cite"] #panel-cite {
@@ -181,6 +182,7 @@
     html[data-tab] .topbar-tab.active { color: var(--muted); font-weight: 600; }
     html[data-tab="about"] .topbar-tab[data-panel="about"],
     html[data-tab="validation"] .topbar-tab[data-panel="validation"],
+    html[data-tab="usecases"] .topbar-tab[data-panel="usecases"],
     html[data-tab="voices"] .topbar-tab[data-panel="voices"],
     html[data-tab="team"] .topbar-tab[data-panel="team"],
     html[data-tab="cite"] .topbar-tab[data-panel="cite"] {
@@ -466,7 +468,7 @@
     .use-step {
       border-radius: var(--radius);
       border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.82);
+      background: rgba(255,255,255,0.05);
       padding: 22px 24px;
       text-align: left;
     }
@@ -483,25 +485,27 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(0,0,0,0.18);
+      border: 1px solid rgba(34,147,204,0.45);
+      background: rgba(34,147,204,0.12);
       display: grid;
       place-items: center;
       font-family: var(--mono);
       font-size: 0.95rem;
-      font-weight: 700;
-      color: rgba(0,0,0,0.5);
+      font-weight: 600;
+      color: var(--op);
     }
 
     .use-step-name {
       font-family: var(--serif);
       font-size: 1.15rem;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       letter-spacing: -0.01em;
-      color: #14161c;
+      color: var(--text);
     }
 
     .use-step-desc {
-      color: rgba(0,0,0,0.68);
+      color: rgba(255,255,255,0.75);
       line-height: 1.55;
       margin: 0 0 16px;
     }
@@ -521,7 +525,7 @@
       gap: 12px;
       padding: 10px 14px;
       border-radius: 8px;
-      border: 1px solid rgba(0,0,0,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
     }
 
     .rung-label {
@@ -535,15 +539,15 @@
 
     .rung-example {
       font-size: 0.9rem;
-      color: rgba(0,0,0,0.65);
+      color: rgba(255,255,255,0.75);
       line-height: 1.4;
     }
 
-    .rung-weak     { background: rgba(226,104,54,0.1); }
+    .rung-weak     { background: rgba(226,104,54,0.14); border-color: rgba(226,104,54,0.25); }
     .rung-weak     .rung-label { color: var(--eff); }
-    .rung-moderate { background: rgba(0,0,0,0.04); }
-    .rung-moderate .rung-label { color: rgba(0,0,0,0.6); }
-    .rung-strong   { background: rgba(74,156,51,0.1); }
+    .rung-moderate { background: rgba(255,255,255,0.05); }
+    .rung-moderate .rung-label { color: rgba(255,255,255,0.7); }
+    .rung-strong   { background: rgba(74,156,51,0.16); border-color: rgba(74,156,51,0.3); }
     .rung-strong   .rung-label { color: var(--si); }
 
     .benchmark-list {
@@ -552,20 +556,8 @@
     }
 
     .benchmark-list li strong {
-      color: #14161c;
+      color: var(--text);
       font-weight: 700;
-    }
-
-    .use-step .study-stat-list li {
-      color: rgba(0,0,0,0.72);
-    }
-
-    .use-step .study-stat-list li::before {
-      background: rgba(0,0,0,0.35);
-    }
-
-    .use-step .study-stat-list {
-      border-top-color: rgba(0,0,0,0.1);
     }
 
     /* ─── Press strip ────────────────────────────────────────── */
@@ -627,7 +619,8 @@
       color: var(--text);
     }
 
-    .validation-content h2 {
+    .validation-content h2,
+    .usecase-heading {
       font-family: var(--serif);
       font-size: 1.6rem;
       font-weight: 700;
@@ -962,6 +955,171 @@
       line-height: 1.4;
     }
 
+    /* ─── Link to use cases (Using nexbax panel) ─────────────── */
+    .practice-link-row {
+      margin: 28px 0 0;
+    }
+
+    /* Pill-shaped link: white text, blue arrow badge, glow on hover */
+    .practice-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 8px 8px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .practice-link:hover {
+      text-decoration: none;
+      border-color: rgba(34,147,204,0.55);
+      background: rgba(34,147,204,0.10);
+      box-shadow: 0 0 16px rgba(34,147,204,0.22);
+    }
+
+    .practice-link-arrow {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(34,147,204,0.18);
+      color: var(--op);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .practice-link-arrow svg {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.15s;
+    }
+
+    .practice-link:hover .practice-link-arrow { background: var(--op); color: #fff; }
+    .practice-link:hover .practice-link-arrow svg { transform: translateX(2px); }
+
+    /* ─── Use cases ──────────────────────────────────────────── */
+    .usecase-intro {
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0 0 28px;
+    }
+
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .usecase-grid { grid-template-columns: 1fr; }
+    }
+
+    .usecase-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 26px 24px 22px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      overflow: hidden;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+
+    /* Thin bar in the three theme colours */
+    .usecase-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--eff) 0%, var(--op) 50%, var(--si) 100%);
+    }
+
+    a.usecase-card:hover {
+      text-decoration: none;
+      border-color: rgba(34,147,204,0.5);
+      box-shadow: 0 0 18px rgba(34,147,204,0.20);
+      transform: translateY(-2px);
+    }
+
+    .usecase-tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .usecase-title {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .usecase-desc {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .usecase-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .usecase-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--op);
+    }
+
+    .usecase-cta svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.15s;
+    }
+
+    a.usecase-card:hover .usecase-cta svg { transform: translateX(4px); }
+
+    .usecase-soon {
+      justify-content: center;
+      align-items: center;
+      min-height: 180px;
+      border-style: dashed;
+      border-color: rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.02);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .usecase-soon::before { display: none; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -972,6 +1130,7 @@
     <div class="topbar-tabs">
       <button class="topbar-tab active" data-panel="about">What is nexbax?</button>
       <button class="topbar-tab" data-panel="validation">Using nexbax</button>
+      <button class="topbar-tab" data-panel="usecases">Use cases</button>
       <button class="topbar-tab" data-panel="voices">User voices</button>
       <button class="topbar-tab" data-panel="team">Team</button>
       <button class="topbar-tab" data-panel="cite">Cite</button>
@@ -1206,6 +1365,10 @@
           </div>
         </div>
 
+        <p class="practice-link-row">
+          <a class="practice-link" href="#usecases" data-goto="usecases"><span>See how people have used nexbax in practice</span><span class="practice-link-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></span></a>
+        </p>
+
         <h3 class="section-heading">Next steps</h3>
 
         <p>We are continuing to improve nexbax and welcome your feedback.</p>
@@ -1214,6 +1377,25 @@
           <iframe src="https://forms.monday.com/forms/embed/096e27df7246426e32bc91925f30926b?r=use1"
                   loading="lazy"></iframe>
         </div>
+      </div>
+    </div>
+
+    <!-- Use cases panel -->
+    <div class="panel" id="panel-usecases">
+      <h2 class="usecase-heading">Use cases</h2>
+
+      <p class="usecase-intro">Each use case applies nexbax to a real AI technology built for next billion users, using the dimensions to surface its strengths, opportunities for improvement, and open questions. Together, they show how nexbax looks beyond benchmark performance to the conditions that make a system useful in the settings where it is deployed.</p>
+
+      <div class="usecase-grid">
+        <a class="usecase-card" href="blog/swasthya-sahayak.html">
+          <span class="usecase-tag">Public health · India</span>
+          <span class="usecase-title">Swasthya Sahayak: Offline Workflow Support for ASHA Health Workers</span>
+          <span class="usecase-desc">An offline-first Android prototype that helps India’s ASHA health workers draft administrative records once and reuse them across downstream tasks.</span>
+          <span class="usecase-meta">Rushikesh Joshi, Divyam Jain, Subhabrata Majumdar · Indian Institute of Management Bangalore</span>
+          <span class="usecase-cta">Read the use case <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></span>
+        </a>
+
+        <div class="usecase-card usecase-soon">More use cases coming soon</div>
       </div>
     </div>
 
@@ -1345,12 +1527,24 @@
         tab.classList.add('active');
         panel.classList.add('active');
       }
+      // The head script's data-tab only prevents a flash on load; drop it so classes drive visibility.
+      document.documentElement.removeAttribute('data-tab');
     }
 
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
         activateTab(tab.dataset.panel);
         sessionStorage.setItem('nexbax-tab', tab.dataset.panel);
+      });
+    });
+
+    // In-page links that open another tab (e.g. "See how people have used nexbax in practice")
+    document.querySelectorAll('[data-goto]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        activateTab(link.dataset.goto);
+        sessionStorage.setItem('nexbax-tab', link.dataset.goto);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
